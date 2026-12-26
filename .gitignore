@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+data/
+data.zip
+logs/
+models/
+voice/
+*.mp4
