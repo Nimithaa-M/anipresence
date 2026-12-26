@@ -54,7 +54,6 @@ In the recorder, press 1 (nods), 2 (shakes) or 0 (other movement). Each press re
 | C | Recentre |
 | V | Show or hide your webcam |
 | S | Session summary |
-| M | Mute |
 | Esc | Quit |
 
 ## Results
