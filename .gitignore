@@ -6,3 +6,7 @@ logs/
 models/
 voice/
 *.mp4
+
+venv/
+
+venv/

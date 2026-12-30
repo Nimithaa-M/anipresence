@@ -77,6 +77,7 @@ def draw_bubble(screen, font, text):
 
 AWAY_AFTER = 3.0  # seconds without a face before "Be right back"
 EVENTS = ("Question", "Yes", "No", "Away")
+EYES_AFTER = 5.0  # seconds with eyes closed before the message
 
 
 class SessionLog:
@@ -151,6 +152,11 @@ def draw_question(screen, font):
         pygame.draw.circle(screen, SKIN, (x, y), 8)
     pygame.draw.rect(screen, WHITE, (20, 20, 220, 60), border_radius=20)
     screen.blit(font.render("Question!", True, DARK), (55, 37))
+
+
+def draw_eyes_closed(screen, font):
+    pygame.draw.rect(screen, WHITE, (130, 520, 340, 60), border_radius=20)
+    draw_centred(screen, font, "Focus check!", 550)
 
 
 def draw_head(state):
@@ -243,6 +249,7 @@ def main():
     running = True
     log = SessionLog()
     lost_at, is_away, hand_logged, show_summary = None, False, False, False
+    closed_at, last_closed = None, 0.0
 
     while running:
         for event in pygame.event.get():
@@ -320,6 +327,13 @@ def main():
                 times, values, guess = [], [], 0
             last_guess = guess
 
+        # time how long the eyes stay closed; ignore flickers under 0.3 seconds
+        if not away and now["eye"] < 0.25:
+            closed_at = closed_at or seen
+            last_closed = seen
+        elif away or seen - last_closed > 0.3:
+            closed_at = None
+
         # "Away" only after a few seconds, so briefly looking down does not count
         if away:
             lost_at = lost_at or seen
@@ -343,6 +357,8 @@ def main():
             draw_bubble(screen, font, answer)
         if raised_frames >= 20:
             draw_question(screen, font)
+        if closed_at and seen - closed_at >= EYES_AFTER:
+            draw_eyes_closed(screen, font)
         if is_away:
             draw_away(screen, font, seen - lost_at)
         if show_summary:
